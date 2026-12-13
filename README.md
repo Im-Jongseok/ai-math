@@ -24,11 +24,23 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 python src/linear_algebra.py
 python src/calculus.py
+python src/optimizer.py
 ```
 
 면적비·고유값·SVD 복원 오차를 출력하고, 변환과 이미지 복원 그래프를 `outputs/`에 저장한다.
 
 미적분 모듈은 수치 미분 오차를 출력하고, 등고선과 그래디언트를 `outputs/gradient_contours.png`에 저장한다.
+
+최적화 모듈은 GD·Momentum의 원점 거리를 출력하고, 경로 비교와 학습률별 수렴·발산 그래프를 `outputs/`에 저장한다.
+
+초기점 `(5, 5)`, 100회 갱신, Momentum `β=0.9`에서의 최종 원점 거리다. 함수별로 두 방법에 같은 학습률을 적용한다.
+
+| 함수 | 학습률 | Vanilla GD | Momentum |
+| --- | --- | --- | --- |
+| `x²+y²` | 0.1 | 1.44e-9 | 0.0202 |
+| `x²+10y²` | 0.02 | 0.0844 | 0.0311 |
+
+이 조건에서 원형 함수는 GD가, 타원형 함수는 Momentum이 원점에 더 가깝다. 원문의 “학습률 0.5 이상에서 발산”은 `x²+y²`에 맞지 않아, `0.5`의 즉시 수렴·`1.0`의 반복 진동·`1.1`의 발산을 비교한다.
 
 역전파 노트북은 아래 명령으로 열고 모든 셀을 순서대로 실행한다.
 
@@ -47,5 +59,5 @@ SVD 입력은 [OpenCV 샘플의 Lena 이미지](https://github.com/opencv/opencv
 | 3 | Lena 이미지 SVD 압축·복원 비교 | `src/linear_algebra.py` | 완료 |
 | 4 | 중심차분 수치 미분, 등고선과 그래디언트 시각화 | `src/calculus.py` | 완료 |
 | 5 | 순전파·역전파 유도, 손계산과 NumPy 검증 | `notebooks/backprop_derivation.ipynb` | 완료 |
-| 6 | GD·Momentum 구현, 수렴·발산 경로 비교 | `src/optimizer.py` | 예정 |
+| 6 | GD·Momentum 구현, 수렴·발산 경로 비교 | `src/optimizer.py` | 완료 |
 | 7 | 확률분포 시각화, 소프트맥스 구현, 손실 함수와 MLE 유도 | `notebooks/probability_loss.ipynb` | 예정 |
