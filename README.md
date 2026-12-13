@@ -42,10 +42,11 @@ python src/optimizer.py
 
 이 조건에서 원형 함수는 GD가, 타원형 함수는 Momentum이 원점에 더 가깝다. 원문의 “학습률 0.5 이상에서 발산”은 `x²+y²`에 맞지 않아, `0.5`의 즉시 수렴·`1.0`의 반복 진동·`1.1`의 발산을 비교한다.
 
-역전파 노트북은 아래 명령으로 열고 모든 셀을 순서대로 실행한다.
+각 노트북은 아래 명령으로 열고 모든 셀을 순서대로 실행한다.
 
 ```bash
 python -m notebook notebooks/backprop_derivation.ipynb
+python -m notebook notebooks/probability_loss.ipynb
 ```
 
 SVD 입력은 [OpenCV 샘플의 Lena 이미지](https://github.com/opencv/opencv/blob/4.x/samples/data/lena.jpg)를 64×64 흑백으로 변환한 `data/lena_64.png`다. `k=10, 50, 100`을 비교하며, 최대 64개 성분을 갖는 이미지이므로 `k=100`은 64개를 사용한다.
@@ -60,4 +61,4 @@ SVD 입력은 [OpenCV 샘플의 Lena 이미지](https://github.com/opencv/opencv
 | 4 | 중심차분 수치 미분, 등고선과 그래디언트 시각화 | `src/calculus.py` | 완료 |
 | 5 | 순전파·역전파 유도, 손계산과 NumPy 검증 | `notebooks/backprop_derivation.ipynb` | 완료 |
 | 6 | GD·Momentum 구현, 수렴·발산 경로 비교 | `src/optimizer.py` | 완료 |
-| 7 | 확률분포 시각화, 소프트맥스 구현, 손실 함수와 MLE 유도 | `notebooks/probability_loss.ipynb` | 예정 |
+| 7 | 확률분포 시각화, 소프트맥스 구현, 손실 함수와 MLE 유도 | `notebooks/probability_loss.ipynb` | 완료 |
