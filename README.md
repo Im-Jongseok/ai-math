@@ -25,7 +25,9 @@ python -m pip install -r requirements.txt
 python src/linear_algebra.py
 ```
 
-회전·스케일링·전단의 면적비와 Power Iteration 고유값의 오차를 출력한다. 변환 그래프는 `outputs/matrix_transforms.png`에 저장한다.
+면적비·고유값·SVD 복원 오차를 출력하고, 변환과 이미지 복원 그래프를 `outputs/`에 저장한다.
+
+SVD 입력은 [OpenCV 샘플의 Lena 이미지](https://github.com/opencv/opencv/blob/4.x/samples/data/lena.jpg)를 64×64 흑백으로 변환한 `data/lena_64.png`다. `k=10, 50, 100`을 비교하며, 최대 64개 성분을 갖는 이미지이므로 `k=100`은 64개를 사용한다.
 
 ## 수행 사항
 
@@ -33,7 +35,7 @@ python src/linear_algebra.py
 | --- | --- | --- | --- |
 | 1 | 회전·스케일링·전단 시각화, 행렬식과 면적비 검증 | `src/linear_algebra.py` | 완료 |
 | 2 | Power Iteration 구현, NumPy 고유값 비교 | `src/linear_algebra.py` | 완료 |
-| 3 | Lena 이미지 SVD 압축·복원 비교 | `src/linear_algebra.py` | 예정 |
+| 3 | Lena 이미지 SVD 압축·복원 비교 | `src/linear_algebra.py` | 완료 |
 | 4 | 중심차분 수치 미분, 등고선과 그래디언트 시각화 | `src/calculus.py` | 예정 |
 | 5 | 순전파·역전파 유도, 손계산과 NumPy 검증 | `notebooks/backprop_derivation.ipynb` | 예정 |
 | 6 | GD·Momentum 구현, 수렴·발산 경로 비교 | `src/optimizer.py` | 예정 |

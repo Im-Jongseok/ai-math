@@ -1,4 +1,4 @@
-"""행렬 변환과 면적비를 검증하고 Power Iteration으로 고유값을 구한다."""
+"""행렬 변환, Power Iteration, SVD 이미지 압축을 실험한다."""
 
 from pathlib import Path
 
@@ -146,8 +146,51 @@ def verify_power_iteration(A):
     assert error <= 0.05
 
 
+def compress_image(A, k):
+    """흑백 이미지 A의 상위 k개 SVD 성분 U, s, Vt를 반환한다."""
+    A = np.asarray(A, dtype=float)
+    U, s, Vt = np.linalg.svd(A, full_matrices=False)
+
+    return U[:, :k].copy(), s[:k].copy(), Vt[:k].copy()
+
+
+def reconstruct_image(U, s, Vt):
+    """A = U diag(s) Vt로 이미지를 복원한다."""
+    return (U * s) @ Vt
+
+
+def plot_svd_reconstructions(A, ranks=(10, 50, 100)):
+    """원본과 k별 복원 이미지를 그리고 상대 Frobenius 오차를 반환한다."""
+    U, s, Vt = compress_image(A, max(ranks))
+    norm = np.linalg.norm(A)
+    results = []
+
+    fig, axes = plt.subplots(
+        1,
+        len(ranks) + 1,
+        figsize=(10.6, 3.2),
+        constrained_layout=True,
+    )
+    axes[0].imshow(A, cmap="gray", vmin=0, vmax=1)
+    axes[0].set_title("Original")
+    axes[0].axis("off")
+
+    for ax, k in zip(axes[1:], ranks):
+        used = min(k, len(s))
+        restored = reconstruct_image(U[:, :used], s[:used], Vt[:used])
+        error = np.linalg.norm(A - restored) / norm
+        results.append((k, used, error))
+
+        title = f"k = {k}" if k == used else f"k = {k} (uses {used})"
+        ax.imshow(restored, cmap="gray", vmin=0, vmax=1)
+        ax.set_title(f"{title}\nRelative error {error:.2%}")
+        ax.axis("off")
+
+    return fig, results
+
+
 def main():
-    """행렬 변환과 고유값을 검증하고 비교 그래프를 저장한다."""
+    """선형대수 실험 결과를 출력하고 그래프를 저장한다."""
     np.random.seed(42)
 
     fig, results = plot_matrix_transforms()
@@ -160,7 +203,8 @@ def main():
         )
         assert error <= 0.01
 
-    output_dir = Path(__file__).resolve().parents[1] / "outputs"
+    root = Path(__file__).resolve().parents[1]
+    output_dir = root / "outputs"
     output_dir.mkdir(exist_ok=True)
 
     fig.savefig(output_dir / "matrix_transforms.png", dpi=140)
@@ -171,6 +215,15 @@ def main():
         [1.0, 3.0],
     ])
     verify_power_iteration(A)
+
+    A = plt.imread(root / "data" / "lena_64.png")
+    fig, results = plot_svd_reconstructions(A)
+
+    for k, used, error in results:
+        print(f"SVD k={k}, used={used}, relative error={error:.8%}")
+
+    fig.savefig(output_dir / "svd_reconstruction.png", dpi=140)
+    plt.close(fig)
 
 
 if __name__ == "__main__":
