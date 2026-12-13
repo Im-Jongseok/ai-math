@@ -1,4 +1,4 @@
-"""단위 원의 행렬 변환과 행렬식의 면적 배율을 확인한다."""
+"""행렬 변환과 면적비를 검증하고 Power Iteration으로 고유값을 구한다."""
 
 from pathlib import Path
 
@@ -46,28 +46,7 @@ def shear_matrix(k):
 
 
 def plot_transform(ax, X, A, title):
-    """점 행렬 X에 A를 적용해 그리고 면적 변화를 검증한다.
-
-    Parameters
-    ----------
-    ax : matplotlib.axes.Axes
-        변환 전후의 도형을 그릴 좌표축.
-    X : numpy.ndarray, shape (2, n)
-        열마다 꼭짓점 (x, y)을 담은 도형. 열은 둘레를 따라 정렬한다.
-    A : numpy.ndarray, shape (2, 2)
-        도형에 적용할 가역 선형 변환 행렬.
-    title : str
-        그래프 제목.
-
-    Returns
-    -------
-    det : float
-        A의 행렬식.
-    ratio : float
-        변환 후 넓이를 변환 전 넓이로 나눈 면적비.
-    error : float
-        면적비와 |det(A)| 사이의 상대 오차.
-    """
+    """ax에 X(2, n)의 A(2, 2) 변환을 그리고 행렬식·면적비·오차를 반환한다."""
     # A (2, 2) @ X (2, n) = Y (2, n)
     Y = A @ X
     p = np.array([0.0, 1.0])
@@ -129,8 +108,48 @@ def plot_matrix_transforms():
     return fig, results
 
 
+def power_iteration(A, tol=1e-6, max_iter=1000):
+    """대칭행렬 A의 지배 고유값·단위 고유벡터·반복 횟수를 반환한다."""
+    A = np.asarray(A, dtype=float)
+    v = np.random.standard_normal(A.shape[0])
+    v /= np.linalg.norm(v)
+
+    Av = A @ v
+    lam = v @ Av
+    n_iter = 0
+
+    for n_iter in range(1, max_iter + 1):
+        v = Av / np.linalg.norm(Av)
+
+        Av = A @ v
+        lam = v @ Av
+        residual = np.linalg.norm(Av - lam * v)
+
+        if residual <= tol * np.linalg.norm(Av):
+            break
+
+    return float(lam), v, n_iter
+
+
+def verify_power_iteration(A):
+    """직접 구한 지배 고유값과 np.linalg.eig 결과의 상대 오차를 검증한다."""
+    lam, v, n_iter = power_iteration(A)
+
+    # np.linalg.eig는 결과를 검증할 때만 사용한다.
+    values, _ = np.linalg.eig(A)
+    lam_ref = float(values[np.argmax(np.abs(values))].real)
+    error = abs(lam - lam_ref) / abs(lam_ref)
+
+    print(f"Power Iteration: lambda={lam:.8f}, v={v}, iterations={n_iter}")
+    print(f"NumPy eig: lambda={lam_ref:.8f}, relative error={error:.3e}")
+
+    assert error <= 0.05
+
+
 def main():
-    """세 변환의 면적 오차를 출력하고 비교 그래프를 PNG로 저장한다."""
+    """행렬 변환과 고유값을 검증하고 비교 그래프를 저장한다."""
+    np.random.seed(42)
+
     fig, results = plot_matrix_transforms()
 
     for name, det, ratio, error in results:
@@ -146,6 +165,12 @@ def main():
 
     fig.savefig(output_dir / "matrix_transforms.png", dpi=140)
     plt.close(fig)
+
+    A = np.array([
+        [4.0, 1.0],
+        [1.0, 3.0],
+    ])
+    verify_power_iteration(A)
 
 
 if __name__ == "__main__":
